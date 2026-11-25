@@ -19,6 +19,8 @@ library(visdat)
 library(readr)
 library(janitor)
 library(lubridate)
+library(ggplot2)
+library(tidyr)
 
 ```
 
@@ -35,9 +37,8 @@ colnames(shipment)
 
 shipment <- clean_names(shipment)
 
-View(shipment)
 ```
-The shipment data set has `dim(shipment)` rows, columns
+The shipment data set has `dim(shipment)` rows, columns. The date range is 2023 to 2025
 
 
 ##Descriptive Analysis
@@ -66,34 +67,156 @@ visdat::vis_miss(shipment)
 
 sum(is.na(shipment$customer_name))
 
+View(shipment)
+
 ```
 Most of the data set has values. Only less than 1% is not available. 12  values in the customer_name column. 1. There are `sum(is.na(shipment$customer_name))` null values in the Customer name column
 
 
 ## Analysis
-Access Performance: 
-Understand monthly sales, profit and profitability trends.
+###1. Access Performance: Understand monthly sales.
 ```{r echo=FALSE}
-names(shipment) 
-
-#monthly sales
-  shipment %>% select(order_date,sales) %>%
+  
+  #monthly sales
+  monthly_sales_report <-shipment %>% 
+  select(order_date,sales) %>%
   mutate(
     year = year(order_date),
     month = month(order_date),
     month_name = month(order_date, label = TRUE, abbr = FALSE)
   ) %>% 
-  order_by(desc(year))
+  group_by(year,month) %>% 
+  mutate(monthly_sum=sum(sales)) %>% 
+  arrange(desc(order_date))
+
+
+  View(monthly_sales_report)
+  
+  readr::write_csv(monthly_sales_report,"monthly_sales_report.csv")
+
+```
+
+##2. Visualise the monthly sales
+```{r}
+
+monthly_sales_report %>%
+  ggplot(aes(x = month, y = monthly_sum)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "red", size = 2) +
+  facet_wrap(~year, ncol = 2, scales = "free_y") +
+  scale_x_continuous(
+    breaks = 1:12,
+    labels = month.abb
+  ) +
+  labs(
+    title = "Monthly Sales Performance by Year",
+    x = "Month",
+    y = "Total Monthly Sales"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+```
+
+##3. Access Performance:Understand monthly profit and profitability trends.
+```{r}
+
+  ##monthly profits
+  monthly_profit_report <- shipment %>% 
+  select(order_date,profit) %>%
+  mutate(
+    year = year(order_date),
+    month = month(order_date),
+    month_name = month(order_date, label = TRUE, abbr = FALSE)
+  ) %>% 
+  group_by(year,month) %>% 
+  mutate(monthly_profit=sum(profit)) %>% 
+  arrange(desc(order_date))
+
+  View(monthly_profit_report)
+  
+  readr::write_csv(monthly_profit_report,"monthly_profit_report.csv")
+
+```
+
+
+## 4. Visualise the monthly profit
+```{r}
+  monthly_profit_report %>%
+  ggplot(aes(x = month, y = monthly_profit)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "red", size = 2) +
+  facet_wrap(~year, ncol = 1, scales = "free_y") +
+  scale_x_continuous(
+    breaks = 1:12,
+    labels = month.abb
+  )+
+  labs(
+    title = "Monthly Profit Performance by Year",
+    x = "Month",
+    y = "Total Monthly Profit"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+
+```
+
+## 5.Yearly Profit and sales Side by side
+```{r}
+
+  yearly_profit_sales_report <- shipment %>% 
+  select(order_date,profit,sales) %>%
+  mutate(
+    year = year(order_date),
+  ) %>% 
+  group_by(year) %>% 
+  mutate(monthly_profit=sum(profit),
+         monthly_sales=sum(sales)) %>% 
+  arrange(desc(order_date)) 
+
+  yearly_profit_sales_report <-  yearly_profit_sales_report %>% select(year,monthly_profit,monthly_sales) %>% 
+    unique
+
+  View(yearly_profit_sales_report)
+
+```
+
+
+## 6.Visualise Yearly Sales and Profit side by side
+```{r}
+
+    yearly_profit_sales_report <- yearly_profit_sales_report %>%
+    pivot_longer(cols = starts_with("monthly"),
+    names_to = "monthly_stats",
+    values_to = "values",
+    values_drop_na = TRUE)
+
+  ggplot(data = yearly_profit_sales_report, aes(x = year, y = values, fill = monthly_stats)) +
+  geom_bar(stat = "identity", position = position_dodge(), alpha = 0.75)  
+  #geom_text(aes(label = Freq), fontface = "bold", vjust = 1.5,
+  #position = position_dodge(.9), size = 4) +
+  #labs(x = "\n Coin Flip Outcome", y = "Frequency\n", title = "\n Coin Flip Results \n") +
+  #theme(plot.title = element_text(hjust = 0.5), 
+  #axis.title.x = element_text(face="bold", colour="red", size #= 12),
+  #axis.title.y = element_text(face="bold", colour="red", size #= 12),
+  #legend.title = element_text(face="bold", size = 10))
+
 
 
 ```
 
 
-## Identify Performance Drivers: Determine which products, sub-categories and regions drive sales and profit.
 
+## Identify Performance Drivers: Determine which products, sub-categories and regions drive sales and profit.
 ```{r echo=FALSE}
 
-
+#products, sub-categories and regions drive sales and profit.
+  
 ```
 
 `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
@@ -110,7 +233,7 @@ names(shipment)
 ```
 
 
-##Understand Shipping Preferences: Examine customer preferences across different shipping modes.
+## Understand Shipping Preferences: Examine customer preferences across different shipping modes.
 ```{r}
 
 ```
