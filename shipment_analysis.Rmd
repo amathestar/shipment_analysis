@@ -74,6 +74,22 @@ Most of the data set has values. Only less than 1% is not available. 12  values 
 
 
 ## Analysis
+###Exploratory Analysis
+```{r}
+names(shipment)
+
+
+shipment$customer_name %>% unique()
+shipment$segment %>% unique()
+shipment$region %>% unique()
+shipment$city %>% unique()
+shipment$category %>% unique()
+shipment$sub_category %>% unique()
+shipment$product_name %>% unique()
+
+
+```
+
 ###1. Access Performance: Understand monthly sales.
 ```{r echo=FALSE}
   
@@ -215,18 +231,90 @@ monthly_sales_report %>%
 ## Identify Performance Drivers: Determine which products, sub-categories and regions drive sales and profit.
 ```{r echo=FALSE}
 
-#products, sub-categories and regions drive sales and profit.
-  
+#Performance drivers by products, sub-categories and regions drive sales and profit.
+#original table showing needed column names
+product_table <- shipment %>% 
+select(-customer_id,  -customer_name, -segment,  -city)
+
+
+View (product_table)
+
+#performance drivers by subcategories
+subcategory_performance <- shipment %>% 
+select(-customer_id,  -customer_name, -segment,  -city) %>% 
+group_by(sub_category) %>% 
+summarise(totalSum = sum(sales), totalCount=n()) 
+
+
+profitable_products <- product_table %>% select(-ship_date) %>% arrange(desc(profit))
+
+View (profitable_products )
+
+profitable_products_names <- profitable_products %>% group_by(product_name) %>% summarise(totalprofit=sum(profit)) %>% arrange(desc(totalprofit))
+
+View (profitable_products_names )
+
+
+
+totalvalue_subcategories <- subcategory_performance %>% select(-totalCount) %>% arrange(desc(totalSum))
+      
+View (totalvalue_subcategories)
+
+
+```
+
+`echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+Visualising top 6 sub categories
+```{r}
+
+visualise_subcategory <- head(totalvalue_subcategories,6)
+
+
+visualise_subcategory %>% 
+ggplot()
+
+
+```
+
+```{r}
+head(totalvalue_subcategories,6)
+```
+
+
+```{r}
+#Performance drivers by regions drive sales and profit.
+regional_performance <- shipment %>% 
+select(-customer_id,  -customer_name, -segment,  -city) %>% 
+group_by(region) %>% 
+summarise(totalSum = sum(sales), totalCount=n()) %>% 
+arrange(desc(totalSum))
+
+View (regional_performance)
 ```
 
 `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
 
 
+```{r}
 
+#Performance drivers by regions drive sales and profit.
+product_performance <- shipment %>% 
+select(-customer_id,  -customer_name, -segment,  -city) %>% 
+group_by(sub_category) %>% 
+summarise(totalSum = sum(sales), totalCount=n()) %>% 
+arrange(desc(totalSum))
+
+View (product_performance)
+
+
+category and subcategory
+```
+
+`echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
 
 
 ## Analyze Customers: Identify top customers and compare customer-segment performance.
-
 ```{r echo=FALSE}
 
 
