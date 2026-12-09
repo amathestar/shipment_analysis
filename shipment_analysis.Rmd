@@ -244,7 +244,7 @@ View (product_table)
 subcategory_performance <- shipment %>% 
 select(-customer_id,  -customer_name, -segment,  -city) %>% 
 group_by(sub_category) %>% 
-summarise(totalSum = sum(sales), totalCount=n()) 
+summarise(totalSales = sum(sales), totalCount=n(),totalProfit = sum(profit)) 
 
 
 profitable_products <- product_table %>% select(-ship_date) %>% arrange(desc(profit))
@@ -257,7 +257,7 @@ View (profitable_products_names )
 
 
 
-totalvalue_subcategories <- subcategory_performance %>% select(-totalCount) %>% arrange(desc(totalSum))
+totalvalue_subcategories <- subcategory_performance %>% select(-totalCount) %>% arrange(desc(totalSales))
       
 View (totalvalue_subcategories)
 
@@ -273,7 +273,7 @@ Visualising sub categories
 
 
   totalvalue_subcategories %>%
-  ggplot(aes(x = sub_category, y = totalSum, fill = sub_category)) +
+  ggplot(aes(x = sub_category, y = totalSales, fill = sub_category)) +
   geom_col() +
   coord_flip() +
   scale_y_continuous(labels = scales::comma) +
@@ -293,15 +293,15 @@ Visualising categories
 category_performance <- shipment %>% 
 select(-customer_id,  -customer_name, -segment,  -city) %>% 
 group_by(category) %>% 
-summarise(totalSum = sum(sales), totalCount=n()) 
+summarise(totalSales = sum(sales), totalCount=n(),totalProfit = sum(profit)) 
 
 View (category_performance)
 
-totalvalue_categories <- category_performance %>% select(-totalCount) %>% arrange(desc(totalSum))
+totalvalue_categories <- category_performance %>% select(-totalCount) %>% arrange(desc(totalSales))
       
 
   totalvalue_categories %>%
-  ggplot(aes(x = category, y= totalSum, fill=category)) +
+  ggplot(aes(x = category, y= totalSales, fill=category)) +
   geom_col() +
   coord_flip()
 ```
@@ -312,8 +312,8 @@ totalvalue_categories <- category_performance %>% select(-totalCount) %>% arrang
 regional_performance <- shipment %>% 
 select(-customer_id,  -customer_name, -segment,  -city) %>% 
 group_by(region) %>% 
-summarise(totalSum = sum(sales), totalCount=n()) %>% 
-arrange(desc(totalSum))
+summarise(totalSales = sum(sales), totalCount=n(),totalProfit = sum(profit)) %>% 
+arrange(desc(totalSales))
 
 View (regional_performance)
 ```
@@ -324,20 +324,30 @@ View (regional_performance)
 ```{r}
 
 #Performance drivers by regions drive sales and profit.
-product_performance <- shipment %>% 
+product_profitability <- shipment %>% 
 select(-customer_id,  -customer_name, -segment,  -city) %>% 
 group_by(sub_category) %>% 
-summarise(totalSum = sum(sales), totalCount=n()) %>% 
-arrange(desc(totalSum))
+summarise(totalSales = sum(sales), totalCount=n(),totalProfit = sum(profit)) %>% 
+arrange(desc(totalSales))
 
-View (product_performance)
+View (product_profitability)
 
-
-category and subcategory
 ```
 
 `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
 
+##Visualise Product Profitablity
+```{r}
+  productprofitability <- product_profitability %>% 
+  select(-totalCount, -totalSales) %>%
+  arrange(desc(totalProfit))
+      
+
+  productprofitability %>%
+  ggplot(aes(x = sub_category, y= totalProfit, fill=category)) +
+  geom_col() +
+  coord_flip()
+```
 
 ## Analyze Customers: Identify top customers and compare customer-segment performance.
 ```{r echo=FALSE}
