@@ -265,20 +265,38 @@ View (totalvalue_subcategories)
 
 `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
 
-Visualising top 6 sub categories
+Visualising sub categories
 ```{r}
 
-visualise_subcategory <- head(totalvalue_subcategories,6)
+  #visualise_subcategory <- head(totalvalue_subcategories,6) #
 
 
-visualise_subcategory %>% 
-ggplot()
+  totalvalue_subcategories %>%
+  ggplot(aes(x = sub_category, y= totalSum)) +
+  geom_col() +
+  coord_flip()
+
 
 
 ```
-
+Visualising categories
 ```{r}
-head(totalvalue_subcategories,6)
+
+#performance drivers by subcategories
+category_performance <- shipment %>% 
+select(-customer_id,  -customer_name, -segment,  -city) %>% 
+group_by(category) %>% 
+summarise(totalSum = sum(sales), totalCount=n()) 
+
+View (category_performance)
+
+totalvalue_categories <- category_performance %>% select(-totalCount) %>% arrange(desc(totalSum))
+      
+
+  totalvalue_categories %>%
+  ggplot(aes(x = category, y= totalSum)) +
+  geom_col() +
+  coord_flip()
 ```
 
 
