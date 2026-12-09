@@ -17,6 +17,7 @@ knitr::opts_chunk$set(echo = TRUE)
 library(dplyr)
 library(visdat)
 library(readr)
+library(scales)
 library(janitor)
 library(lubridate)
 library(ggplot2)
@@ -272,9 +273,15 @@ Visualising sub categories
 
 
   totalvalue_subcategories %>%
-  ggplot(aes(x = sub_category, y= totalSum)) +
+  ggplot(aes(x = sub_category, y = totalSum, fill = sub_category)) +
   geom_col() +
-  coord_flip()
+  coord_flip() +
+  scale_y_continuous(labels = scales::comma) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "none" # Optional: hides the redundant legend
+  )
+
 
 
 
@@ -294,7 +301,7 @@ totalvalue_categories <- category_performance %>% select(-totalCount) %>% arrang
       
 
   totalvalue_categories %>%
-  ggplot(aes(x = category, y= totalSum)) +
+  ggplot(aes(x = category, y= totalSum, fill=category)) +
   geom_col() +
   coord_flip()
 ```
